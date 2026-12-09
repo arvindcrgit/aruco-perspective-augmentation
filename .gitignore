@@ -1,3 +1,15 @@
+# Python virtual environment
 .venv/
+
+# Python cache
 __pycache__/
+*.py[cod]
+
+# Generated output
 output/
+
+# IDE settings
+.idea/
+
+# Operating system files
+.DS_Store
