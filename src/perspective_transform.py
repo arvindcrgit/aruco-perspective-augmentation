@@ -1,6 +1,7 @@
 import cv2
 from pathlib import Path
 import csv
+import numpy as np
 
 # Project paths
 PROJECT_DIR = Path(__file__).resolve().parent.parent
@@ -32,11 +33,69 @@ with open(COORDINATES_PATH, newline="") as file:
 
 print(f"\nMarker records found: {len(marker_rows)}")
 
-# Display detected marker information
-for row in marker_rows:
-    print(f"\nImage: {row['image']}")
 
-    print("Top-left:", row["top_left_x"], row["top_left_y"])
-    print("Top-right:", row["top_right_x"], row["top_right_y"])
-    print("Bottom-right:", row["bottom_right_x"], row["bottom_right_y"])
-    print("Bottom-left:", row["bottom_left_x"], row["bottom_left_y"])
+# Configure poster size
+POSTER_WIDTH_SCALE = 4.0
+POSTER_HEIGHT_SCALE = POSTER_WIDTH_SCALE / 1.5
+
+# Centre poster on ArUco marker
+center_x, center_y = 0.5, 0.5
+
+half_width = POSTER_WIDTH_SCALE / 2
+half_height = POSTER_HEIGHT_SCALE / 2
+
+poster_local_corners = np.array([
+    [center_x - half_width, center_y - half_height],
+    [center_x + half_width, center_y - half_height],
+    [center_x + half_width, center_y + half_height],
+    [center_x - half_width, center_y + half_height]
+], dtype=np.float32)
+
+# Display detected marker information
+
+for row in marker_rows:
+
+    image_name = row["image"]
+    room = cv2.imread(str(DATA_DIR / image_name))
+
+    if room is None:
+        print(f"Could not load image: {image_name}")
+        continue
+
+    # Extract detected ArUco marker corners
+    marker_corners = np.array([
+        [float(row["top_left_x"]), float(row["top_left_y"])],
+        [float(row["top_right_x"]), float(row["top_right_y"])],
+        [float(row["bottom_right_x"]), float(row["bottom_right_y"])],
+        [float(row["bottom_left_x"]), float(row["bottom_left_y"])]
+    ], dtype=np.float32)
+
+    # Normalized marker coordinates
+    marker_plane = np.array([
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 1]
+    ], dtype=np.float32)
+
+    # Calculate homography
+    homography = cv2.getPerspectiveTransform(
+        marker_plane,
+        marker_corners
+    )
+
+    # Project poster corners into room image
+    destination_points = cv2.perspectiveTransform(
+        poster_local_corners.reshape(1, 4, 2),
+        homography
+    ).reshape(4, 2)
+
+    print(f"\nHomography calculated for: {image_name}")
+    print("Poster destination corners:")
+
+    for i, point in enumerate(destination_points):
+        print(f"P{i + 1}: ({point[0]:.2f}, {point[1]:.2f})")
+
+
+
+
