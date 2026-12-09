@@ -165,13 +165,13 @@ One photograph did not contain a detected marker and was therefore excluded from
 
 Example detection result:
 
-![ArUco Detection](output/detection/20221115_113319.jpg)
+![ArUco Detection](docs/images/aruco_detection.jpg)
 
 ### Before and After Augmentation
 
 | Original Image | Augmented Image |
 |---|---|
-| ![Original](data/Room%20with%20ArUco%20Markers-20261209/20221115_113319.jpg) | ![Augmented](output/augmented/20221115_113319.jpg) |
+| ![Original](docs/images/original.jpg) | ![Augmented](docs/images/augmented.jpg) |
 
 The poster placement is calculated automatically using the detected marker coordinates and perspective transformation.
 
