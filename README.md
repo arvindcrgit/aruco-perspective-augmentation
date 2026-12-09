@@ -1,4 +1,4 @@
-# Marker-Based Perspective-Aware Poster Augmentation Using OpenCV
+# ArUco Marker Based Perspective Poster Augmentation Using OpenCV
 
 ## 1. Project Overview
 
