@@ -35,7 +35,7 @@ print(f"\nMarker records found: {len(marker_rows)}")
 
 
 # Configure poster size
-POSTER_WIDTH_SCALE = 4.0
+POSTER_WIDTH_SCALE = 6.0
 POSTER_HEIGHT_SCALE = POSTER_WIDTH_SCALE / 1.5
 
 # Centre poster on ArUco marker
@@ -90,10 +90,54 @@ for row in marker_rows:
         homography
     ).reshape(4, 2)
 
-    print(f"\nHomography calculated for: {image_name}")
-    print("Poster destination corners:")
 
-    for i, point in enumerate(destination_points):
+    # Original poster corners
+source_points = np.array([
+    [0, 0],
+    [poster_width - 1, 0],
+    [poster_width - 1, poster_height - 1],
+    [0, poster_height - 1]
+], dtype=np.float32)
+
+# Calculate poster transformation
+poster_homography = cv2.getPerspectiveTransform(
+    source_points,
+    destination_points.astype(np.float32)
+)
+
+# Warp poster into room perspective
+room_height, room_width = room.shape[:2]
+
+warped_poster = cv2.warpPerspective(
+    poster,
+    poster_homography,
+    (room_width, room_height)
+)
+
+# Create poster mask
+original_mask = np.full(
+    (poster_height, poster_width), 255, dtype=np.uint8
+)
+
+warped_mask = cv2.warpPerspective(
+    original_mask,
+    poster_homography,
+    (room_width, room_height)
+)
+
+# Overlay poster onto room image
+result = room.copy()
+result[warped_mask > 0] = warped_poster[warped_mask > 0]
+
+# Save augmented image
+output_path = OUTPUT_DIR / image_name
+cv2.imwrite(str(output_path), result)
+
+print(f"Augmented image saved: {output_path}")
+print(f"\nHomography calculated for: {image_name}")
+print("Poster destination corners:")
+
+for i, point in enumerate(destination_points):
         print(f"P{i + 1}: ({point[0]:.2f}, {point[1]:.2f})")
 
 
